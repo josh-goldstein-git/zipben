@@ -1,6 +1,6 @@
 ## make_bunmd_sample.R
 ##
-## Draw the 1,000-person BUNMD sample used in the
+## Draw the 20,000-person BUNMD sample used in the
 ## vignette. Needs the full BUNMD (bunmd_v2.csv) from
 ## the CenSoc Dataverse:
 ## https://doi.org/10.7910/DVN/TTWNK8
@@ -32,7 +32,7 @@ z <- fread("data/oasdi_zip05_combined_new.csv",
 b <- b[zip5 %in% z[!is.na(zip_ben), zip]]
 
 set.seed(2026)
-s <- b[sample(.N, 1000)]
+s <- b[sample(.N, 20000)]
 s <- s[order(byear, bmonth),
        .(byear, bmonth, dyear, dmonth, death_age, sex,
          zip5, ccweight)]

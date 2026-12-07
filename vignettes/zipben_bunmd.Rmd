@@ -8,7 +8,7 @@ knitr::opts_knit$set(root.dir = "..")
 knitr::opts_chunk$set(fig.path = "figures/", dpi = 150)
 ```
 
-This vignette links a 1,000-person sample of the
+This vignette links a 20,000-person sample of the
 Berkeley Unified Numident Mortality Database (BUNMD) to
 `zip_ben`, the average monthly Social Security benefit
 of retired workers in each person's ZIP code of
@@ -25,7 +25,7 @@ are ZIP codes of people who earned more.
 ```{r data, message = FALSE}
 library(data.table)
 
-## 1,000 BUNMD deaths, cohorts 1910-1919, deaths
+## 20,000 BUNMD deaths, cohorts 1910-1919, deaths
 ## 1988-2005 (see data-raw/make_bunmd_sample.R)
 bunmd <- fread("data/bunmd_vignette_sample.csv",
                colClasses = list(character = "zip5"))
@@ -66,8 +66,7 @@ deviation of `zip_ben`
 `r round(coef(fit)["zip_ben"] * sd(d$zip_ben), 1)`
 years.
 
-With only 1,000 people the estimate is noisy. The same
-regression on the full BUNMD (6.7 million people born
+The same regression on the full BUNMD (6.7 million people born
 1910-1919 with matched ZIP codes) gives 2.8 years per
 $1,000 (SE 0.02).
 
@@ -75,28 +74,29 @@ $1,000 (SE 0.02).
 ## Age at death net of cohort, plus the overall mean
 d[, age_adj := death_age - mean(death_age) +
         mean(d$death_age), by = byear]
-## Mean in each fifth of zip_ben
+## Mean in each twentieth of zip_ben
 d[, q := cut(zip_ben,
-             quantile(zip_ben, 0:5 / 5),
+             quantile(zip_ben, 0:20 / 20),
              include.lowest = TRUE, labels = FALSE)]
 qm <- d[, .(zip_ben = mean(zip_ben),
             age = mean(age_adj),
             se = sd(age_adj) / sqrt(.N)), by = q]
 
 par(mar = c(4.5, 4.5, 1, 1))
-plot(d$zip_ben, d$age_adj, pch = 16, cex = 0.5,
-     col = adjustcolor("grey40", 0.4),
+plot(qm$zip_ben, qm$age, pch = 19,
+     ylim = range(qm$age + c(-2, 2) * max(qm$se)),
      xlab = "ZIP-code mean retired-worker benefit, 2005 ($1000s/month)",
-     ylab = "Age at death (cohort-adjusted)")
+     ylab = "Mean age at death (cohort-adjusted)")
 abline(lm(age_adj ~ zip_ben, d), col = "firebrick", lwd = 2)
 arrows(qm$zip_ben, qm$age - 1.96 * qm$se,
        qm$zip_ben, qm$age + 1.96 * qm$se,
-       angle = 90, code = 3, length = 0.03, lwd = 1.5)
-points(qm$zip_ben, qm$age, pch = 19, cex = 1.2)
+       angle = 90, code = 3, length = 0.03)
 ```
 
-Grey points are individuals. Black points are means by
-fifth of `zip_ben`, with 95% confidence intervals.
+Points are mean age at death in each twentieth of
+`zip_ben` (1,000 people each), with 95% confidence
+intervals. The red line is the individual-level
+regression.
 
 ## Caveats
 
